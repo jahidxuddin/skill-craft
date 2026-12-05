@@ -16,10 +16,7 @@ public class Main {
 
         registry.register(createSystemTimeSkill());
 
-        LLMClient llmClient = new OpenAiCompatibleClient("http://localhost:11434/v1/chat/completions",
-                "ollama",
-                "qwen2.5-coder:7b"
-        );
+        LLMClient llmClient = new OpenAiCompatibleClient("http://localhost:11434/v1/chat/completions", "ollama", "qwen2.5-coder:14b");
 
         try (SandboxExecutor executor = new SandboxExecutor(10); Scanner scanner = new Scanner(System.in)) {
 
@@ -29,7 +26,7 @@ public class Main {
             System.out.println("SkillCraft bereit! Gib deine Anfrage ein (oder 'exit' zum Beenden):");
 
             while (true) {
-                System.out.print("\nDu > ");
+                System.out.print("\n>>> ");
                 String input = scanner.nextLine();
 
                 if (input == null || input.equalsIgnoreCase("exit")) {
@@ -40,7 +37,7 @@ public class Main {
                 }
 
                 String answer = orchestrator.processUserPrompt(input);
-                System.out.println("KI > " + answer);
+                System.out.println(answer);
             }
         }
     }

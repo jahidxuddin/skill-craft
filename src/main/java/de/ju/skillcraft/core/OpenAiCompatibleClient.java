@@ -8,10 +8,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class OpenAiCompatibleClient implements LLMClient {
     private final String endpointUrl;
@@ -101,7 +98,7 @@ public class OpenAiCompatibleClient implements LLMClient {
         List<LLMResponse.ToolCall> toolCalls = new ArrayList<>();
         JsonNode toolCallsNode = messageNode.path("tool_calls");
 
-        if (toolCallsNode.isArray()) {
+        if (toolCallsNode.isArray() && !toolCallsNode.isEmpty()) {
             for (JsonNode tcNode : toolCallsNode) {
                 String id = tcNode.path("id").asText();
                 String name = tcNode.path("function").path("name").asText();
@@ -112,6 +109,21 @@ public class OpenAiCompatibleClient implements LLMClient {
                 });
 
                 toolCalls.add(new LLMResponse.ToolCall(id, name, args));
+            }
+        } else if (content != null && content.trim().startsWith("{") && content.trim().endsWith("}")) {
+            try {
+                JsonNode inlineJson = objectMapper.readTree(content.trim());
+                if (inlineJson.has("name") && inlineJson.has("arguments")) {
+                    String name = inlineJson.get("name").asText();
+                    JsonNode argsNode = inlineJson.get("arguments");
+                    Map<String, Object> args = argsNode.isObject() ? objectMapper.convertValue(argsNode, new TypeReference<>() {
+                    }) : Map.of();
+
+                    String generatedId = "call_" + UUID.randomUUID().toString().substring(0, 8);
+                    toolCalls.add(new LLMResponse.ToolCall(generatedId, name, args));
+                    content = null;
+                }
+            } catch (Exception ignored) {
             }
         }
 
