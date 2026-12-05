@@ -10,6 +10,16 @@ import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
+    private static final String banner = """
+            ███████╗██╗  ██╗██╗██╗     ██╗      ██████╗██████╗  █████╗ ███████╗████████╗
+            ██╔════╝██║ ██╔╝██║██║     ██║     ██╔════╝██╔══██╗██╔══██╗██╔════╝╚══██╔══╝
+            ███████╗█████╔╝ ██║██║     ██║     ██║     ██████╔╝███████║█████╗     ██║  \s
+            ╚════██║██╔═██╗ ██║██║     ██║     ██║     ██╔══██╗██╔══██║██╔══╝     ██║  \s
+            ███████║██║  ██╗██║███████╗███████╗╚██████╗██║  ██║██║  ██║██║        ██║  \s
+            ╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝        ╚═╝  \s
+            
+            """;
+
     public static void main(String[] args) {
         PluginRegistry registry = new PluginRegistry(Path.of("plugins"));
         registry.loadAllFromDisk();
@@ -23,6 +33,7 @@ public class Main {
             AgentOrchestrator orchestrator = new AgentOrchestrator(llmClient, registry, executor, 5 // maxIterations pro Anfrage
             );
 
+            System.out.println(banner);
             System.out.println("SkillCraft bereit! Gib deine Anfrage ein (oder 'exit' zum Beenden):");
 
             while (true) {
