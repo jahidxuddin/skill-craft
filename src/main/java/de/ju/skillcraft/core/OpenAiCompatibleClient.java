@@ -125,6 +125,29 @@ public class OpenAiCompatibleClient implements LLMClient {
                 }
             } catch (Exception ignored) {
             }
+        } else if (content != null && content.contains("\"name\"") && content.contains("\"arguments\"")) {
+            int nameIndex = content.indexOf("\"name\"");
+            int jsonStart = content.lastIndexOf('{', nameIndex);
+            int jsonEnd = content.lastIndexOf('}');
+
+            if (jsonStart != -1 && jsonEnd > jsonStart) {
+                String jsonCandidate = content.substring(jsonStart, jsonEnd + 1);
+                try {
+                    JsonNode inlineJson = objectMapper.readTree(jsonCandidate);
+                    if (inlineJson.has("name") && inlineJson.has("arguments")) {
+                        String name = inlineJson.get("name").asText();
+                        JsonNode argsNode = inlineJson.get("arguments");
+                        Map<String, Object> args = argsNode.isObject() ? objectMapper.convertValue(argsNode, new TypeReference<>() {
+                        }) : Map.of();
+
+                        String generatedId = "call_" + UUID.randomUUID().toString().substring(0, 8);
+                        toolCalls.add(new LLMResponse.ToolCall(generatedId, name, args));
+                        content = null; // Wichtig: Nicht als finale Textantwort ausgeben!
+                    }
+                } catch (Exception ignored) {
+                    // Kein gültiges Tool-Call-JSON -> als normalen Text behandeln
+                }
+            }
         }
 
         return new LLMResponse(content, toolCalls, skillMissing);
